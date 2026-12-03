@@ -23,7 +23,7 @@ const headTags = [
   /<meta name="mobile-web-app-capable"/g,
   /<meta name="apple-mobile-web-app-status-bar-style"/g,
   /<link rel="manifest"/g,
-  /<script src="save.js" defer>/g
+  /<script src="https:\/\/augustineiacopelli.github.io\/appaday\/save.js" defer>/g
 ];
 for (const re of headTags) {
   const count = (html.match(re) || []).length;
