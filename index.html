@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snow Day Odds | AppADay 210</title>
+<meta name="description" content="Estimate the odds that Wichita USD 259 closes for snow or cold, scored from the National Weather Service forecast for any US ZIP code.">
+<meta name="theme-color" content="#0b1220">
+<link rel="apple-touch-icon" href="icons/210.png">
+<meta name="apple-mobile-web-app-title" content="Snow Odds">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifests/210.webmanifest">
+<script src="save.js" defer></script>
+<style>
+:root {
+  --bg: #0b1220;
+  --panel: #131d2e;
+  --panel-2: #192740;
+  --line: #2a3b57;
+  --text: #e8eef5;
+  --muted: #b3c2d4;
+  --accent: #1F7A8C;
+  --accent-text: #5FB8C8;
+  --ice: #8FD3F4;
+  --toss: #7a5c12;
+  --closed: #8b2e3c;
+  --focus: #8FD3F4;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; min-height: 100dvh; background: var(--bg); color: var(--text); }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: clamp(1rem, 0.94rem + 0.25vw, 1.125rem);
+  line-height: 1.5;
+}
+a { color: var(--accent-text); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 clamp(12px, 3vw, 24px); }
+
+header.top {
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+  padding: 12px 0;
+}
+header.top .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.brand { display: flex; align-items: baseline; gap: 10px; margin-right: auto; }
+.brand h1 { margin: 0; font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.7rem); line-height: 1.2; }
+.brand .tag { color: var(--accent-text); font-size: clamp(0.8rem, 0.76rem + 0.2vw, 0.9rem); font-weight: 600; }
+.tabs { display: flex; gap: 6px; }
+.tab, .icon-btn, .btn, .link-btn {
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+.tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.icon-btn { font-size: 1.2rem; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn:disabled { opacity: 0.6; cursor: wait; }
+.link-btn { background: none; border: none; padding: 8px 0; min-height: 44px; color: var(--accent-text); text-decoration: underline; }
+
+main { padding: 18px 0 8px; }
+h2 { font-size: clamp(1.05rem, 0.98rem + 0.4vw, 1.25rem); margin: 0 0 10px; }
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: clamp(14px, 3vw, 22px);
+  margin-bottom: 14px;
+}
+
+.search { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.search label { display: block; color: var(--muted); font-size: 0.9rem; margin-bottom: 4px; width: 100%; }
+.search input {
+  min-height: 44px;
+  width: 9.5em;
+  max-width: 100%;
+  font: inherit;
+  font-size: 1.1rem;
+  letter-spacing: 0.08em;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #0e1729;
+  color: var(--text);
+}
+.place { color: var(--muted); margin: 12px 0 0; min-height: 1.5em; }
+.status { color: var(--muted); margin: 10px 0 0; min-height: 1.5em; }
+.status.error { color: #ffb4bd; }
+
+.grid { display: grid; gap: 14px; grid-template-columns: 1fr; }
+.headline { text-align: center; }
+.pct { font-size: clamp(3.2rem, 2.4rem + 4vw, 5.5rem); font-weight: 800; line-height: 1; margin: 6px 0 10px; font-variant-numeric: tabular-nums; }
+.chip {
+  display: inline-block;
+  min-height: 44px;
+  line-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--accent);
+}
+.chip.toss { background: var(--toss); }
+.chip.closed { background: var(--closed); }
+.trained { color: var(--muted); font-size: 0.92rem; margin: 12px 0 4px; }
+.blurb { margin: 6px 0 0; }
+
+.factor { margin: 0 0 14px; }
+.factor-name { font-weight: 600; display: block; }
+.track { position: relative; height: 14px; border-radius: 7px; background: #0e1729; margin: 6px 0; }
+.track::after { content: ""; position: absolute; left: 50%; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--muted); }
+.bar { position: absolute; top: 0; bottom: 0; border-radius: 7px; }
+.bar.pos { left: 50%; background: var(--accent); }
+.bar.neg { right: 50%; background: var(--ice); }
+.factor-text { margin: 0; color: var(--muted); font-size: 0.95rem; }
+
+.timeline { width: 100%; height: auto; display: block; }
+.timeline text { font-family: inherit; }
+.caption { color: var(--muted); font-size: 0.9rem; margin: 8px 0 0; }
+
+.honesty p { margin: 0 0 8px; }
+.honesty .note { color: var(--muted); }
+.banner {
+  background: #3a2a10;
+  border: 1px solid #7a5c12;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 0 0 8px;
+}
+.alert { background: var(--panel-2); border-left: 4px solid var(--ice); padding: 8px 12px; border-radius: 6px; margin: 0 0 8px; }
+.closing { font-weight: 700; margin-top: 10px !important; }
+
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table { width: 100%; border-collapse: collapse; font-size: clamp(0.88rem, 0.82rem + 0.3vw, 1rem); }
+th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: 0.85rem; }
+td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mark-right { color: #9be7c4; font-weight: 700; }
+.mark-wrong { color: #ffb4bd; font-weight: 700; }
+.mark-toss { color: #f3d28b; font-weight: 700; }
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 7, 14, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 10;
+}
+.sheet {
+  width: min(480px, 100%);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: clamp(16px, 3vw, 24px);
+}
+.sheet .row { margin: 0 0 18px; }
+.sheet label, .sheet .label { display: block; font-weight: 600; margin-bottom: 6px; }
+.sheet input[type="number"] {
+  min-height: 44px;
+  width: 100%;
+  font: inherit;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #0e1729;
+  color: var(--text);
+}
+.sheet input[type="range"] { width: 100%; min-height: 44px; accent-color: var(--accent); }
+.range-ends { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.9rem; }
+.sheet .help { color: var(--muted); font-size: 0.9rem; margin: 6px 0 0; }
+.sheet .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; }
+.sheet .actions .group { display: flex; flex-wrap: wrap; gap: 10px; }
+
+footer { border-top: 1px solid var(--line); padding: 18px 0 28px; color: var(--muted); font-size: 0.9rem; }
+
+@media (min-width: 900px) {
+  .grid { grid-template-columns: 1fr 1.3fr; align-items: start; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <h1>Snow Day Odds</h1>
+      <span class="tag">AppADay 210</span>
+    </div>
+    <nav class="tabs" aria-label="Views">
+      <button type="button" class="tab" role="tab" data-tab="tonight" aria-selected="true">Tonight</button>
+      <button type="button" class="tab" role="tab" data-tab="past" aria-selected="false">Past Storms</button>
+    </nav>
+    <button type="button" id="gear" class="icon-btn" aria-label="Settings and snow details" aria-haspopup="dialog">&#9881;</button>
+    <a class="link-btn" href="https://augustineiacopelli.github.io/appaday/">AppADay portfolio</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="panel-tonight" role="tabpanel" aria-label="Tonight">
+    <div class="card">
+      <form id="zip-form" class="search" novalidate>
+        <div>
+          <label for="zip">ZIP code</label>
+          <input id="zip" name="zip" type="text" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" placeholder="67202" aria-describedby="status">
+        </div>
+        <button type="submit" id="go" class="btn primary">Go</button>
+      </form>
+      <p id="place" class="place" aria-live="polite"></p>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </div>
+
+    <div id="result" hidden>
+      <div class="grid">
+        <div class="card headline">
+          <div id="pct" class="pct" aria-label="Closure odds">--%</div>
+          <span id="chip" class="chip">Waiting</span>
+          <p id="blurb" class="blurb"></p>
+          <p class="trained">Trained on Wichita USD 259</p>
+        </div>
+        <div class="card">
+          <h2>What drives the odds</h2>
+          <div id="bars"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Hour by hour</h2>
+        <svg id="timeline" class="timeline" viewBox="0 0 400 200" role="img" aria-label="Hourly snow"></svg>
+        <p class="caption">Shaded: the 5 to 8 AM bus window. Dashed line: the 5 AM decision time. Bars: new snow each hour, 9 PM the night before through 4 PM on the target day.</p>
+      </div>
+
+      <div class="card honesty">
+        <h2>Read this with the forecast</h2>
+        <p id="honesty-time"></p>
+        <p id="honesty-pop"></p>
+        <div id="alerts"></div>
+        <div id="guards"></div>
+        <p class="closing">Local officials make the call.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="panel-past" role="tabpanel" aria-label="Past Storms" hidden>
+    <div class="card">
+      <h2>Past Storms</h2>
+      <p class="caption">These are training days from the 2024 to 2026 winters. The model learned from them, so this table shows how well the fit holds, not how well it forecasts. Scores use the current toughness setting.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">What happened</th>
+              <th scope="col">Score</th>
+              <th scope="col">Verdict</th>
+              <th scope="col">Mark</th>
+            </tr>
+          </thead>
+          <tbody id="past-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="gear-modal" class="modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="gear-title">
+    <h2 id="gear-title">Settings and snow details</h2>
+    <div class="row">
+      <label for="toughness">Toughness</label>
+      <input id="toughness" type="range" min="-2" max="2" step="0.25" value="0" aria-describedby="toughness-value">
+      <div class="range-ends"><span>Closes easily</span><span>Rarely closes</span></div>
+      <p id="toughness-value" class="help">Middle: no change</p>
+      <p class="help">Moving toward Rarely closes lowers every closure score. Moving toward Closes easily raises them.</p>
+    </div>
+    <div class="row">
+      <label for="manual-depth">Snow on the ground now (in)</label>
+      <input id="manual-depth" type="number" min="0" step="0.1" inputmode="decimal" placeholder="0">
+      <p class="help">Adds to the depth term. Not saved between visits.</p>
+    </div>
+    <div class="row">
+      <label for="manual-fallen" id="fallen-label">Snow already fallen before the first grid hour (in)</label>
+      <input id="manual-fallen" type="number" min="0" step="0.1" inputmode="decimal" placeholder="0">
+      <p class="help">Snow that fell before the forecast starts. Not saved between visits.</p>
+    </div>
+    <div class="actions">
+      <div class="group">
+        <button type="button" id="reset-toughness" class="btn">Reset toughness</button>
+        <button type="button" id="forget-zip" class="btn">Forget saved ZIP</button>
+      </div>
+      <div class="group">
+        <button type="button" id="gear-close" class="btn primary">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <p><a href="https://augustineiacopelli.github.io/appaday/">Back to the AppADay portfolio</a></p>
+    <p>Data: National Weather Service forecasts (api.weather.gov), Zippopotam.us for ZIP codes, ACIS daily records, and Iowa Environmental Mesonet ASOS archive for training.</p>
+  </div>
+</footer>
+
+<script id="core">
+"use strict";
+/* Pure logic. This block touches no DOM, so test.js can run it in Node. */
+
+// Fitted Firth logistic model. Same numbers as model/snow_day_model.json.
+const MODEL = {
+  intercept: -4.4746,
+  terms: [
+    { key: "snow_by7", coef: 5.4363, transform: "log1p", ref: 0 },
+    { key: "wind_chill_am", coef: -0.2998, transform: "raw", ref: 21.9 },
+    { key: "depth_prev", coef: 0.6331, transform: "raw", ref: 0 },
+    { key: "snow_school_day", coef: 2.2196, transform: "log1p", ref: 0 }
+  ]
+};
+
+const TERM_LABELS = {
+  snow_by7: "New snow by 7 AM",
+  wind_chill_am: "Lowest wind chill, 5 to 8 AM",
+  depth_prev: "Snow already on the ground",
+  snow_school_day: "Snow after 7 AM"
+};
+
+// Training days: [date, label, snow_by7, snow_school_day, depth_prev, wind_chill_am]
+const STORMS = [
+  ["2024-01-05", "open", 0.9, 2.4, 0, 23.5],
+  ["2024-01-09", "closed", 3.0, 0, 0, 5.1],
+  ["2025-01-07", "closed", 0, 0, 3, -8.1],
+  ["2025-01-10", "closed", 5.9, 0, 7, 12.6],
+  ["2025-02-18", "closed", 1.55, 3.9, 0, -17.9],
+  ["2025-02-19", "closed", 5.42, 0.03, 1, -19.4],
+  ["2025-02-20", "closed", 0.05, 0, 5, -22.8],
+  ["2026-01-26", "closed", 0.2, 0, 5, -15.8]
+].map((r) => ({ date: r[0], label: r[1], snow_by7: r[2], snow_school_day: r[3], depth_prev: r[4], wind_chill_am: r[5] }));
+
+function transform(name, x) {
+  return name === "log1p" ? Math.log(1 + x) : x;
+}
+
+function verdictFor(p) {
+  if (p < 0.3) return "School On";
+  if (p < 0.7) return "Toss Up";
+  return "Closed";
+}
+
+// shift is added to the logit. The UI passes minus the toughness slider value.
+function score(f, shift) {
+  const s = shift || 0;
+  const baseline = MODEL.terms.reduce(
+    (acc, t) => acc + t.coef * transform(t.transform, t.ref),
+    MODEL.intercept
+  );
+  const contribs = MODEL.terms.map((t) => {
+    const x = f[t.key];
+    const points = t.coef * (transform(t.transform, x) - transform(t.transform, t.ref));
+    return { key: t.key, label: TERM_LABELS[t.key], input: x, points };
+  });
+  const logit = baseline + contribs.reduce((a, c) => a + c.points, 0) + s;
+  const p = 1 / (1 + Math.exp(-logit));
+  return { logit, p, baseline, contribs, verdict: verdictFor(p) };
+}
+
+function guardrails(f, iceIn) {
+  const out = [];
+  if (f.snow_by7 > 6) {
+    out.push({ id: "snow_by7_high", text: "More than 6 inches of snow is forecast by 7 AM, which is more than the training days covered. Treat the odds with caution." });
+  }
+  if (f.snow_school_day > 5) {
+    out.push({ id: "snow_day_high", text: "More than 5 inches of snow is forecast after 7 AM, which is more than the training days covered." });
+  }
+  if (f.depth_prev > 7) {
+    out.push({ id: "depth_high", text: "More than 7 inches already on the ground is outside the training range." });
+  }
+  if (f.wind_chill_am < -23) {
+    out.push({ id: "cold", text: "A wind chill below -23 \u00b0F is at the edge of the training range." });
+  }
+  if (f.snow_by7 + f.snow_school_day >= 3 && f.wind_chill_am > 24) {
+    out.push({ id: "warm_heavy", text: "Heavy snow with a wind chill above 24 \u00b0F is a case the training days did not cover, so the score is probably too low." });
+  }
+  if (iceIn > 0) {
+    out.push({ id: "ice", text: "Ice is forecast. Freezing rain is not counted in this score, so the odds may be too low." });
+  }
+  return out;
+}
+
+// ISO 8601 duration to hours. P1DT6H is 30, PT1H is 1.
+function parseDuration(s) {
+  const m = /^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?)?$/.exec(s);
+  if (!m) throw new Error("bad duration " + s);
+  const days = +(m[1] || 0);
+  const hours = +(m[2] || 0);
+  const minutes = +(m[3] || 0);
+  const seconds = +(m[4] || 0);
+  return days * 24 + hours + minutes / 60 + seconds / 3600;
+}
+
+// Turns an NWS gridpoint layer into a Map of UTC epoch hour to value.
+// mode "split" divides the value evenly across the hours; "repeat" copies it.
+function expandLayer(layer, mode) {
+  const out = new Map();
+  if (!layer || !Array.isArray(layer.values)) return out;
+  for (const v of layer.values) {
+    const [start, dur] = v.validTime.split("/");
+    const hours = Math.max(1, Math.round(parseDuration(dur)));
+    const h0 = Math.floor(Date.parse(start) / 3600000);
+    for (let i = 0; i < hours; i++) {
+      const key = h0 + i;
+      if (v.value === null || v.value === undefined) {
+        out.set(key, null);
+      } else {
+        out.set(key, mode === "split" ? v.value / hours : v.value);
+      }
+    }
+  }
+  return out;
+}
+
+function toInches(v, uom) {
+  if (v === null || v === undefined) return null;
+  return /mm/.test(uom || "") ? v / 25.4 : v;
+}
+
+function toF(v, uom) {
+  if (v === null || v === undefined) return null;
+  return /degC/.test(uom || "") ? v * 1.8 + 32 : v;
+}
+
+const DTF = {};
+function dtfFor(tz) {
+  if (!DTF[tz]) {
+    DTF[tz] = new Intl.DateTimeFormat("en-US", {
+      timeZone: tz,
+      year: "numeric",
+      month: "numeric",
+      day: "numeric",
+      hour: "numeric",
+      hourCycle: "h23"
+    });
+  }
+  return DTF[tz];
+}
+
+const pad2 = (n) => String(n).padStart(2, "0");
+
+function localParts(epochMs, tz) {
+  const parts = {};
+  for (const p of dtfFor(tz).formatToParts(new Date(epochMs))) parts[p.type] = p.value;
+  const y = +parts.year;
+  const mo = +parts.month;
+  const d = +parts.day;
+  return {
+    ymd: y + "-" + pad2(mo) + "-" + pad2(d),
+    hour: +parts.hour % 24,
+    dow: new Date(Date.UTC(y, mo - 1, d)).getUTCDay()
+  };
+}
+
+function addDays(ymd, n) {
+  const [y, m, d] = ymd.split("-").map(Number);
+  const t = new Date(Date.UTC(y, m - 1, d + n));
+  return t.getUTCFullYear() + "-" + pad2(t.getUTCMonth() + 1) + "-" + pad2(t.getUTCDate());
+}
+
+function dowOf(ymd) {
+  const [y, m, d] = ymd.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+}
+
+// Wall-clock time of an instant in tz, expressed as if it were UTC.
+function wallMs(epochMs, tz) {
+  const p = localParts(epochMs, tz);
+  const [y, m, d] = p.ymd.split("-").map(Number);
+  return Date.UTC(y, m - 1, d, p.hour);
+}
+
+// Epoch ms for a local wall-clock hour on a given local date in tz.
+function localToEpoch(ymd, hour, tz) {
+  const [y, m, d] = ymd.split("-").map(Number);
+  const target = Date.UTC(y, m - 1, d, hour);
+  let t = target;
+  for (let i = 0; i < 3; i++) t = t - (wallMs(t, tz) - target);
+  return t;
+}
+
+// Target school morning: today before 7 AM local time, otherwise tomorrow.
+// Saturday and Sunday roll forward to Monday.
+function pickTarget(nowMs, tz) {
+  const now = localParts(nowMs, tz);
+  let t = now.hour < 7 ? now.ymd : addDays(now.ymd, 1);
+  const dow = dowOf(t);
+  if (dow === 6) t = addDays(t, 2);
+  if (dow === 0) t = addDays(t, 1);
+  return t;
+}
+
+function mapLayer(layer, mode, conv) {
+  const m = expandLayer(layer, mode);
+  const uom = layer ? layer.uom : "";
+  for (const [k, v] of m) m.set(k, v === null ? null : conv(v, uom));
+  return m;
+}
+
+function sumRange(m, a, b) {
+  let s = 0;
+  for (let k = a; k < b; k++) {
+    const v = m.get(k);
+    if (v !== null && v !== undefined) s += v;
+  }
+  return s;
+}
+
+function hourLabel(h) {
+  if (h === 0) return "12 AM";
+  if (h < 12) return h + " AM";
+  if (h === 12) return "12 PM";
+  return (h - 12) + " PM";
+}
+
+// grid is the forecastGridData properties object. manual is {depth, fallen} in inches.
+function buildFeatures(grid, tz, target, manual) {
+  manual = manual || {};
+  const prev = addDays(target, -1);
+  const H = (ymd, hour) => Math.round(localToEpoch(ymd, hour, tz) / 3600000);
+
+  const snow = mapLayer(grid.snowfallAmount, "split", toInches);
+  const ice = mapLayer(grid.iceAccumulation, "split", toInches);
+  const wcRaw = mapLayer(grid.windChill, "repeat", toF);
+  const tRaw = mapLayer(grid.temperature, "repeat", toF);
+  const pop = mapLayer(grid.probabilityOfPrecipitation, "repeat", (v) => v);
+
+  // Wind chill, falling back to temperature for any hour where wind chill is null.
+  const feelsF = (k) => {
+    const w = wcRaw.get(k);
+    if (w !== null && w !== undefined) return w;
+    const t = tRaw.get(k);
+    return t === undefined ? null : t;
+  };
+
+  const start = H(prev, 21);
+  const end = H(target, 16);
+  const hours = [];
+  for (let k = start; k <= end; k++) {
+    const lp = localParts(k * 3600000, tz);
+    const v = snow.get(k);
+    hours.push({
+      key: k,
+      label: hourLabel(lp.hour),
+      day: lp.ymd === target ? "target" : "prev",
+      h: lp.hour,
+      snowIn: v === null || v === undefined ? 0 : v,
+      wcF: feelsF(k)
+    });
+  }
+
+  const winVals = [];
+  for (let h = 5; h <= 8; h++) {
+    const v = feelsF(H(target, h));
+    if (v !== null && v !== undefined) winVals.push(v);
+  }
+  if (winVals.length === 0) return { error: "noWindow" };
+
+  let maxPop = null;
+  for (let h = 5; h <= 8; h++) {
+    const v = pop.get(H(target, h));
+    if (v !== null && v !== undefined) maxPop = maxPop === null ? v : Math.max(maxPop, v);
+  }
+
+  let firstKey = null;
+  for (const m of [snow, wcRaw, tRaw]) {
+    for (const k of m.keys()) if (firstKey === null || k < firstKey) firstKey = k;
+  }
+
+  return {
+    snow_by7: sumRange(snow, H(prev, 0), H(target, 7)) + (Number(manual.fallen) || 0),
+    snow_school_day: sumRange(snow, H(target, 7), H(addDays(target, 1), 0)),
+    wind_chill_am: Math.min(...winVals),
+    // Snow falling the day before counts in both snow_by7 and depth_prev on purpose,
+    // because training did the same.
+    depth_prev: Number(manual.depth) || 0,
+    firstGridHour: firstKey === null ? null : hourLabel(localParts(firstKey * 3600000, tz).hour),
+    hours,
+    maxPop,
+    iceIn: sumRange(ice, start, end + 1),
+    snowMissing: !grid.snowfallAmount,
+    updateTime: grid.updateTime || null,
+    target
+  };
+}
+
+// Mirrors the training rows so the offline tests have a known answer.
+function fixtureGrid() {
+  return {
+    updateTime: "2026-12-07T15:00:00+00:00",
+    snowfallAmount: {
+      uom: "wmoUnit:mm",
+      values: [
+        { validTime: "2026-12-07T05:00:00+00:00/PT1H", value: 2.54 },
+        { validTime: "2026-12-07T06:00:00+00:00/PT1H", value: 2.54 },
+        { validTime: "2026-12-08T06:00:00+00:00/P1DT6H", value: 30 }
+      ]
+    },
+    temperature: {
+      uom: "wmoUnit:degF",
+      values: [{ validTime: "2026-12-08T12:00:00+00:00/PT1H", value: -12 }]
+    },
+    windChill: {
+      uom: "wmoUnit:degF",
+      values: [
+        { validTime: "2026-12-08T11:00:00+00:00/PT1H", value: -5 },
+        { validTime: "2026-12-08T12:00:00+00:00/PT1H", value: null },
+        { validTime: "2026-12-08T13:00:00+00:00/PT1H", value: 3 },
+        { validTime: "2026-12-08T14:00:00+00:00/PT1H", value: 4 }
+      ]
+    },
+    probabilityOfPrecipitation: {
+      uom: "wmoUnit:percent",
+      values: [{ validTime: "2026-12-08T11:00:00+00:00/PT4H", value: 40 }]
+    },
+    iceAccumulation: { uom: "wmoUnit:mm", values: [] }
+  };
+}
+
+function runSelfTests() {
+  const out = [];
+  const check = (name, fn) => {
+    let ok = false;
+    let detail = "";
+    try {
+      const r = fn();
+      ok = r === true;
+      if (!ok) detail = String(r);
+    } catch (e) {
+      detail = e.message;
+    }
+    out.push({ name, ok, detail });
+  };
+  const near = (a, b, tol) => Math.abs(a - b) <= tol || "got " + a + ", expected " + b;
+  const feat = (r) => ({ snow_by7: r.snow_by7, snow_school_day: r.snow_school_day, depth_prev: r.depth_prev, wind_chill_am: r.wind_chill_am });
+  const row = (d) => STORMS.find((r) => r.date === d);
+  const pOf = (d) => score(feat(row(d)), 0).p;
+
+  check("2024-01-09 scores 0.822", () => near(pOf("2024-01-09"), 0.822, 0.002));
+  check("2025-01-10 scores 0.999", () => near(pOf("2025-01-10"), 0.999, 0.002));
+  check("2026-01-26 scores 0.988", () => near(pOf("2026-01-26"), 0.988, 0.002));
+  check("2024-01-05 scores 0.005", () => near(pOf("2024-01-05"), 0.005, 0.002));
+  check("2025-01-07 scores 0.463 as Toss Up", () => {
+    const s = score(feat(row("2025-01-07")), 0);
+    return near(s.p, 0.463, 0.002) === true && s.verdict === "Toss Up" ? true : "got " + s.p + " " + s.verdict;
+  });
+  check("baseline logit is -11.040", () => near(score({}, 0).baseline, -11.04, 0.001));
+  check("contributions plus baseline equal the logit", () => {
+    const s = score(feat(row("2025-02-19")), 0);
+    const sum = s.baseline + s.contribs.reduce((a, c) => a + c.points, 0);
+    return near(sum, s.logit, 1e-9);
+  });
+  check("parseDuration reads days and hours", () => {
+    if (parseDuration("P1DT6H") !== 30) return "P1DT6H";
+    if (parseDuration("PT6H") !== 6) return "PT6H";
+    if (parseDuration("PT1H") !== 1) return "PT1H";
+    return true;
+  });
+  check("expandLayer splits snowfall evenly", () => {
+    const m = expandLayer({ uom: "wmoUnit:mm", values: [{ validTime: "2026-12-08T06:00:00+00:00/PT6H", value: 6 }] }, "split");
+    if (m.size !== 6) return "size " + m.size;
+    for (const v of m.values()) if (v !== 1) return "value " + v;
+    return true;
+  });
+  check("toInches and toF convert units", () => {
+    if (toInches(25.4, "wmoUnit:mm") !== 1) return "inches";
+    if (toF(0, "wmoUnit:degC") !== 32) return "F";
+    return true;
+  });
+  check("pickTarget rolls Friday night to Monday", () => pickTarget(Date.UTC(2026, 11, 5, 2), "America/Chicago") === "2026-12-07" || "wrong day");
+  check("pickTarget keeps Tuesday before 7 AM", () => pickTarget(Date.UTC(2026, 11, 8, 12), "America/Chicago") === "2026-12-08" || "wrong day");
+  check("pickTarget moves Tuesday after 7 AM to Wednesday", () => pickTarget(Date.UTC(2026, 11, 8, 13, 30), "America/Chicago") === "2026-12-09" || "wrong day");
+  check("fixture features match hand calculation", () => {
+    const f = buildFeatures(fixtureGrid(), "America/Chicago", "2026-12-08", { depth: 0, fallen: 0 });
+    if (f.error) return f.error;
+    return near(f.snow_by7, 9.54 / 25.4, 1e-6) === true && near(f.snow_school_day, 17 / 25.4, 1e-6) === true && f.wind_chill_am === -12
+      ? true
+      : "snow_by7 " + f.snow_by7 + " school " + f.snow_school_day + " wc " + f.wind_chill_am;
+  });
+  check("guardrail flags warm heavy snow", () => guardrails({ snow_by7: 3, snow_school_day: 0, depth_prev: 0, wind_chill_am: 28 }, 0).some((g) => g.id === "warm_heavy") || "missing");
+  check("guardrail flags ice", () => guardrails({ snow_by7: 0, snow_school_day: 0, depth_prev: 0, wind_chill_am: 20 }, 0.1).some((g) => g.id === "ice") || "missing");
+  check("typical day raises no guardrail", () => guardrails({ snow_by7: 1, snow_school_day: 0.5, depth_prev: 1, wind_chill_am: 10 }, 0).length === 0 || "raised");
+  return out;
+}
+</script>
+
+<script>
+(function () {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  const ZIP_KEY = "appaday-210-zip";
+  const SHIFT_KEY = "appaday-210-shift";
+  const CACHE_MS = 30 * 60 * 1000;
+  const ZIP_RE = /^\d{5}$/;
+  const MESSAGES = {
+    badZip: "Enter a 5 digit ZIP code.",
+    zipNotFound: "That ZIP code was not found. Check the number and try again.",
+    outsideCoverage: "The National Weather Service does not forecast this location, so the odds cannot be scored.",
+    noGrid: "This location has no forecast grid, so the odds cannot be scored.",
+    busy: "The National Weather Service is busy. Wait a minute and try again.",
+    network: "Could not reach the forecast service. Check your connection and try again.",
+    noWindow: "The forecast has no temperature or wind chill for 5 to 8 AM on the target morning, so the odds cannot be scored."
+  };
+  const BLURBS = {
+    "School On": "The forecast looks like an ordinary school morning.",
+    "Toss Up": "The forecast sits near the line, so watch the district's messages before 5 AM.",
+    "Closed": "The forecast looks like a closure morning."
+  };
+  const CHIP_CLASS = { "School On": "", "Toss Up": "toss", "Closed": "closed" };
+  const SVG_NS = "http://www.w3.org/2000/svg";
+
+  const cache = new Map();
+  const state = { data: null, feats: null, toughness: 0, manual: { depth: 0, fallen: 0 } };
+
+  const store = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* storage blocked */ } };
+  const recall = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const forget = (k) => { try { localStorage.removeItem(k); } catch (e) { /* storage blocked */ } };
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const fail = (code) => { const e = new Error(code); e.code = code; return e; };
+  const fmt1 = (n) => (Math.round(n * 10) / 10).toFixed(1);
+  const signed = (n) => {
+    const r = Math.round(n * 10) / 10;
+    return (r < 0 ? "-" : "+") + Math.abs(r).toFixed(1);
+  };
+  const el = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = text;
+    return n;
+  };
+  const logitShift = () => -state.toughness;
+  const clampTough = (v) => (isFinite(v) ? Math.min(2, Math.max(-2, Math.round(v * 4) / 4)) : 0);
+
+  function setStatus(msg, isError) {
+    const s = $("status");
+    s.textContent = msg || "";
+    s.className = isError ? "status error" : "status";
+  }
+
+  // NWS fetch with one retry after 2 seconds on 500 or 503.
+  async function nwsJson(url) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      let res;
+      try {
+        res = await fetch(url, { headers: { Accept: "application/geo+json" } });
+      } catch (e) {
+        throw fail("network");
+      }
+      if (res.status === 500 || res.status === 503) {
+        if (attempt === 0) { await sleep(2000); continue; }
+        throw fail("busy");
+      }
+      if (res.status === 404) throw fail(url.indexOf("/points/") >= 0 ? "outsideCoverage" : "noGrid");
+      if (!res.ok) throw fail("network");
+      return res.json();
+    }
+    throw fail("busy");
+  }
+
+  async function getZip(zip) {
+    let res;
+    try {
+      res = await fetch("https://api.zippopotam.us/us/" + zip);
+    } catch (e) {
+      throw fail("network");
+    }
+    if (res.status === 404) throw fail("zipNotFound");
+    if (!res.ok) throw fail("network");
+    const j = await res.json();
+    const p = j.places && j.places[0];
+    if (!p) throw fail("zipNotFound");
+    return { lat: Number(p.latitude), lon: Number(p.longitude), place: p["place name"], state: p["state abbreviation"] };
+  }
+
+  async function getPoints(lat, lon) {
+    const j = await nwsJson("https://api.weather.gov/points/" + lat.toFixed(4) + "," + lon.toFixed(4));
+    return j.properties;
+  }
+
+  async function getGrid(url) {
+    const j = await nwsJson(url);
+    if (!j.properties) throw fail("noGrid");
+    return j.properties;
+  }
+
+  async function getAlerts(lat, lon) {
+    const j = await nwsJson("https://api.weather.gov/alerts/active?point=" + lat.toFixed(4) + "," + lon.toFixed(4));
+    return (j.features || []).map((f) => f.properties && f.properties.headline).filter(Boolean);
+  }
+
+  async function loadZip(zip, force) {
+    const hit = cache.get(zip);
+    if (!force && hit && Date.now() - hit.at < CACHE_MS) {
+      applyData(hit);
+      return;
+    }
+    $("go").disabled = true;
+    setStatus("Loading the forecast for " + zip + "...");
+    try {
+      const info = await getZip(zip);
+      const pts = await getPoints(info.lat, info.lon);
+      if (!pts.timeZone) throw fail("noGrid");
+      const [gridRes, alertRes] = await Promise.allSettled([
+        getGrid(pts.forecastGridData),
+        getAlerts(info.lat, info.lon)
+      ]);
+      if (gridRes.status === "rejected") throw gridRes.reason;
+      const data = {
+        zip,
+        info,
+        tz: pts.timeZone,
+        grid: gridRes.value,
+        alerts: alertRes.status === "fulfilled" ? alertRes.value : null,
+        at: Date.now()
+      };
+      cache.set(zip, data);
+      store(ZIP_KEY, zip);
+      applyData(data);
+    } catch (e) {
+      showResultError(e.code || "network");
+    } finally {
+      $("go").disabled = false;
+    }
+  }
+
+  function applyData(d) {
+    state.data = d;
+    $("zip").value = d.zip;
+    renderCurrent();
+  }
+
+  function showResultError(code) {
+    $("result").hidden = true;
+    setStatus(MESSAGES[code] || MESSAGES.network, true);
+  }
+
+  function dayLabel(ymd) {
+    const [y, m, d] = ymd.split("-").map(Number);
+    return new Date(Date.UTC(y, m - 1, d, 12)).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "long", month: "short", day: "numeric" });
+  }
+
+  function dateLabel(ymd) {
+    const [y, m, d] = ymd.split("-").map(Number);
+    return new Date(Date.UTC(y, m - 1, d, 12)).toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric", year: "numeric" });
+  }
+
+  function formatLocal(iso, tz) {
+    const dt = new Date(iso);
+    if (isNaN(dt.getTime())) return "time unknown";
+    return dt.toLocaleString("en-US", { timeZone: tz, month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+  }
+
+  function renderCurrent() {
+    const d = state.data;
+    if (!d) return;
+    const target = pickTarget(Date.now(), d.tz);
+    const f = buildFeatures(d.grid, d.tz, target, state.manual);
+    if (f.error) {
+      showResultError(f.error);
+      renderPast();
+      return;
+    }
+    state.feats = f;
+    const s = score(f, logitShift());
+    const guards = guardrails(f, f.iceIn);
+    $("result").hidden = false;
+    setStatus("");
+    renderHeadline(d, s, target);
+    renderBars(f, s);
+    renderTimeline(f);
+    renderHonesty(d, f, guards);
+    renderPast();
+  }
+
+  function renderHeadline(d, s, target) {
+    $("place").textContent = d.info.place + ", " + d.info.state + " for " + dayLabel(target);
+    $("pct").textContent = Math.round(s.p * 100) + "%";
+    const chip = $("chip");
+    chip.textContent = s.verdict;
+    chip.className = "chip" + (CHIP_CLASS[s.verdict] ? " " + CHIP_CLASS[s.verdict] : "");
+    $("blurb").textContent = BLURBS[s.verdict];
+  }
+
+  function termSentence(c) {
+    switch (c.key) {
+      case "snow_by7": return fmt1(c.input) + " in of new snow by 7 AM";
+      case "wind_chill_am": return "Lowest wind chill from 5 to 8 AM is " + fmt1(c.input) + " \u00b0F";
+      case "depth_prev": return fmt1(c.input) + " in already on the ground";
+      case "snow_school_day": return fmt1(c.input) + " in of snow after 7 AM";
+      default: return c.label;
+    }
+  }
+
+  function factorRow(label, pts, text, scale) {
+    const row = el("div", "factor");
+    row.appendChild(el("span", "factor-name", label));
+    const track = el("div", "track");
+    if (pts !== null) {
+      const bar = el("span", "bar " + (pts >= 0 ? "pos" : "neg"));
+      bar.style.width = (Math.min(1, Math.abs(pts) / scale) * 50).toFixed(1) + "%";
+      track.appendChild(bar);
+    }
+    row.appendChild(track);
+    row.appendChild(el("p", "factor-text", text));
+    return row;
+  }
+
+  function renderBars(f, s) {
+    const box = $("bars");
+    box.replaceChildren();
+    box.appendChild(factorRow(
+      "Starting point",
+      null,
+      "No snow and a 21.9 \u00b0F wind chill, before any factor: " + fmt1(s.baseline) + ".",
+      1
+    ));
+    const rows = s.contribs.map((c) => ({
+      label: c.label,
+      pts: c.points,
+      text: termSentence(c) + ": " + signed(c.points) + " points"
+    }));
+    if (state.toughness !== 0) {
+      const pts = logitShift();
+      rows.push({
+        label: "Your toughness setting",
+        pts,
+        text: (state.toughness > 0 ? "Set toward rarely closing, which lowers the odds" : "Set toward closing easily, which raises the odds") + ": " + signed(pts) + " points"
+      });
+    }
+    const scale = Math.max(1, ...rows.map((r) => Math.abs(r.pts)));
+    rows.forEach((r) => box.appendChild(factorRow(r.label, r.pts, r.text, scale)));
+  }
+
+  function renderTimeline(f) {
+    const svg = $("timeline");
+    svg.replaceChildren();
+    const mk = (tag, attrs) => {
+      const n = document.createElementNS(SVG_NS, tag);
+      for (const k in attrs) n.setAttribute(k, attrs[k]);
+      return n;
+    };
+    const L = 8, R = 392, TOP = 30, BASE = 162;
+    const hours = f.hours;
+    const n = hours.length;
+    const slot = (R - L) / n;
+    const xAt = (i) => L + i * slot;
+    const maxSnow = Math.max(1, ...hours.map((h) => h.snowIn)) * 1.1;
+
+    const winIdx = [];
+    hours.forEach((h, i) => { if (h.day === "target" && h.h >= 5 && h.h <= 8) winIdx.push(i); });
+    if (winIdx.length) {
+      svg.appendChild(mk("rect", { x: xAt(winIdx[0]), y: TOP - 6, width: winIdx.length * slot, height: BASE - TOP + 6, fill: "#1F7A8C", "fill-opacity": "0.35" }));
+    }
+    svg.appendChild(mk("line", { x1: L, y1: BASE, x2: R, y2: BASE, stroke: "#2a3b57", "stroke-width": "1" }));
+    hours.forEach((h, i) => {
+      if (h.snowIn > 0) {
+        const bh = (h.snowIn / maxSnow) * (BASE - TOP);
+        svg.appendChild(mk("rect", { x: xAt(i) + slot * 0.15, y: BASE - bh, width: slot * 0.7, height: bh, fill: "#8FD3F4", rx: "1" }));
+      }
+    });
+    const dec = hours.findIndex((h) => h.day === "target" && h.h === 5);
+    if (dec >= 0) {
+      const x = xAt(dec) + slot / 2;
+      svg.appendChild(mk("line", { x1: x, y1: TOP - 6, x2: x, y2: BASE, stroke: "#e8eef5", "stroke-width": "2", "stroke-dasharray": "4 3" }));
+      const t = mk("text", { x: x + 4, y: TOP - 10, fill: "#5FB8C8", "font-size": "13", "font-weight": "700" });
+      t.textContent = "Decision";
+      svg.appendChild(t);
+    }
+    const ticks = [["prev", 21, "9 PM"], ["target", 0, "12 AM"], ["target", 3, "3 AM"], ["target", 6, "6 AM"], ["target", 9, "9 AM"], ["target", 12, "12 PM"], ["target", 15, "3 PM"]];
+    ticks.forEach(([day, h, label]) => {
+      const i = hours.findIndex((x) => x.day === day && x.h === h);
+      if (i < 0) return;
+      const t = mk("text", { x: xAt(i) + slot / 2, y: 186, fill: "#b3c2d4", "font-size": "12", "text-anchor": "middle" });
+      t.textContent = label;
+      svg.appendChild(t);
+    });
+    const total1 = fmt1(f.snow_by7);
+    const total2 = fmt1(f.snow_school_day);
+    svg.setAttribute("aria-label", "Hourly snow from 9 PM to 4 PM. About " + total1 + " inches by 7 AM and " + total2 + " inches after 7 AM on the target day.");
+  }
+
+  function renderHonesty(d, f, guards) {
+    $("honesty-time").textContent = f.updateTime
+      ? "Forecast updated " + formatLocal(f.updateTime, d.tz) + "."
+      : "The forecast update time was not published.";
+    $("honesty-pop").textContent = f.maxPop !== null
+      ? "Highest chance of precipitation from 5 to 8 AM: " + Math.round(f.maxPop) + " percent."
+      : "The precipitation chance was not published for the bus window.";
+    const alerts = $("alerts");
+    alerts.replaceChildren();
+    if (d.alerts === null) {
+      alerts.appendChild(el("p", "note", "Alerts unavailable."));
+    } else if (d.alerts.length === 0) {
+      alerts.appendChild(el("p", "note", "No active alerts for this point."));
+    } else {
+      d.alerts.forEach((h) => alerts.appendChild(el("p", "alert", h)));
+    }
+    const g = $("guards");
+    g.replaceChildren();
+    if (f.snowMissing) {
+      g.appendChild(el("p", "banner", "No snowfall forecast was published for this point, so snow counts as zero."));
+    }
+    guards.forEach((x) => g.appendChild(el("p", "banner", x.text)));
+  }
+
+  function markFor(label, verdict) {
+    if (verdict === "Toss Up") return "Toss Up";
+    if ((label === "closed" && verdict === "Closed") || (label === "open" && verdict === "School On")) return "Right";
+    return "Wrong";
+  }
+
+  function renderPast() {
+    const body = $("past-body");
+    body.replaceChildren();
+    STORMS.forEach((r) => {
+      const f = { snow_by7: r.snow_by7, snow_school_day: r.snow_school_day, depth_prev: r.depth_prev, wind_chill_am: r.wind_chill_am };
+      const s = score(f, logitShift());
+      const mark = markFor(r.label, s.verdict);
+      const tr = el("tr");
+      tr.appendChild(el("td", "num", dateLabel(r.date)));
+      tr.appendChild(el("td", null, (r.label === "closed" ? "Closed" : "Open") + ". " + fmt1(r.snow_by7) + " in by 7 AM, " + fmt1(r.snow_school_day) + " in after, wind chill " + Math.round(r.wind_chill_am) + " \u00b0F."));
+      tr.appendChild(el("td", "num", Math.round(s.p * 100) + "%"));
+      tr.appendChild(el("td", null, s.verdict));
+      const markClass = mark === "Right" ? "mark-right" : mark === "Toss Up" ? "mark-toss" : "mark-wrong";
+      tr.appendChild(el("td", markClass, mark));
+      body.appendChild(tr);
+    });
+  }
+
+  function selectTab(name) {
+    document.querySelectorAll("[data-tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
+    $("panel-tonight").hidden = name !== "tonight";
+    $("panel-past").hidden = name !== "past";
+    if (name === "past") renderPast();
+  }
+
+  function toughnessWords() {
+    if (state.toughness === 0) return "Middle: no change";
+    return state.toughness < 0 ? "Leans toward closing" : "Leans toward school open";
+  }
+
+  function updateToughnessOut() {
+    $("toughness").value = String(state.toughness);
+    $("toughness-value").textContent = (state.toughness > 0 ? "+" : "") + state.toughness + ". " + toughnessWords();
+  }
+
+  function openGear() {
+    $("manual-depth").value = state.manual.depth ? String(state.manual.depth) : "";
+    $("manual-fallen").value = state.manual.fallen ? String(state.manual.fallen) : "";
+    const hour = (state.feats && state.feats.firstGridHour) || "the first grid hour";
+    $("fallen-label").textContent = "Snow already fallen before " + hour + " (in)";
+    updateToughnessOut();
+    $("gear-modal").hidden = false;
+    $("gear-close").focus();
+  }
+
+  function closeGear() {
+    $("gear-modal").hidden = true;
+    $("gear").focus();
+  }
+
+  function setToughness(v) {
+    state.toughness = clampTough(v);
+    store(SHIFT_KEY, String(state.toughness));
+    updateToughnessOut();
+    renderCurrent();
+  }
+
+  function setManual(key, raw) {
+    const n = Number(raw);
+    state.manual[key] = isFinite(n) && n > 0 ? n : 0;
+    renderCurrent();
+  }
+
+  function init() {
+    const selfTests = runSelfTests();
+    const failed = selfTests.filter((r) => !r.ok);
+    if (failed.length === 0) {
+      console.info("Snow Day Odds self test: " + selfTests.length + " checks passed.");
+    } else {
+      failed.forEach((r) => console.warn("Snow Day Odds self test failed: " + r.name + " (" + r.detail + ")"));
+    }
+
+    state.toughness = clampTough(Number(recall(SHIFT_KEY)));
+    updateToughnessOut();
+    renderPast();
+
+    document.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => selectTab(b.dataset.tab)));
+
+    $("zip-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const zip = $("zip").value.trim();
+      if (!ZIP_RE.test(zip)) {
+        showResultError("badZip");
+        return;
+      }
+      loadZip(zip, false);
+    });
+
+    $("gear").addEventListener("click", openGear);
+    $("gear-close").addEventListener("click", closeGear);
+    $("gear-modal").addEventListener("click", (e) => {
+      if (e.target === $("gear-modal")) closeGear();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !$("gear-modal").hidden) closeGear();
+    });
+    $("toughness").addEventListener("input", (e) => setToughness(Number(e.target.value)));
+    $("reset-toughness").addEventListener("click", () => setToughness(0));
+    $("manual-depth").addEventListener("input", (e) => setManual("depth", e.target.value));
+    $("manual-fallen").addEventListener("input", (e) => setManual("fallen", e.target.value));
+    $("forget-zip").addEventListener("click", () => {
+      forget(ZIP_KEY);
+      state.data = null;
+      state.feats = null;
+      $("zip").value = "";
+      $("place").textContent = "";
+      $("result").hidden = true;
+      closeGear();
+      setStatus("Saved ZIP forgotten. Enter a ZIP code to see tonight's odds.");
+    });
+
+    const saved = recall(ZIP_KEY);
+    if (saved && ZIP_RE.test(saved)) {
+      $("zip").value = saved;
+      loadZip(saved, false);
+    } else {
+      setStatus("Enter a ZIP code to see tonight's odds.");
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

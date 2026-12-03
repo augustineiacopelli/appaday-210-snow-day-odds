@@ -1,0 +1,15 @@
+{
+  "name": "snow_day_model",
+  "version": 1,
+  "description": "Firth penalized logistic regression for Wichita USD 259 school closures, December through February, winters 2021-22 through 2025-26.",
+  "intercept": -4.4746,
+  "terms": [
+    { "key": "snow_by7", "coef": 5.4363, "transform": "log1p", "ref": 0, "unit": "in", "meaning": "New snow by 7 AM on the target day, including the day before" },
+    { "key": "wind_chill_am", "coef": -0.2998, "transform": "raw", "ref": 21.9, "unit": "degF", "meaning": "Lowest wind chill from 5 to 8 AM on the target day" },
+    { "key": "depth_prev", "coef": 0.6331, "transform": "raw", "ref": 0, "unit": "in", "meaning": "Snow on the ground at the start of the day" },
+    { "key": "snow_school_day", "coef": 2.2196, "transform": "log1p", "ref": 0, "unit": "in", "meaning": "Snow forecast from 7 AM to midnight on the target day" }
+  ],
+  "reference_day": { "snow_by7": 0, "wind_chill_am": 21.9, "depth_prev": 0, "snow_school_day": 0 },
+  "verdict_thresholds": { "school_on_below": 0.30, "closed_at_or_above": 0.70 },
+  "training": { "closure_days": 14, "labeled_days": 246, "excluded_unconfirmed_days": 11, "excluded_season": "2020-21 (COVID remote days)" }
+}
